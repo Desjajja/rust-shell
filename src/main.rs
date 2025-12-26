@@ -1,5 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
+mod builtins;
 
 fn main() {
     // REPL
@@ -7,13 +8,18 @@ fn main() {
         print!("$ ");
         io::stdout().flush().unwrap();
         // read user input
-        let mut command = String::new();
-        io::stdin().read_line( &mut command).unwrap();
-        let command = command.trim();
-        if command == "exit" {
-            break
-        }
-        // Prints the "<command>: command not found" message
-        println!("{}: command not found", command.trim())
+        let mut input = String::new();
+        io::stdin().read_line( &mut input).unwrap();
+        
+        let line = input.trim();
+        if line.is_empty() {continue;}
+
+        let mut parts = line.split_whitespace();
+        let command = parts.next().unwrap();
+        let args: Vec<_> = parts.collect();
+
+        if command == "exit" {break;}
+        
+        builtins::run(command, &args)
     }
 }
