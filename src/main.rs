@@ -1,5 +1,7 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
+
+use crate::builtins::CommandResult;
 mod builtins;
 
 fn main() {
@@ -18,8 +20,17 @@ fn main() {
         let command = parts.next().unwrap();
         let args: Vec<_> = parts.collect();
 
-        if command == "exit" {break;}
         
-        builtins::run(command, &args)
+        match builtins::run(command, &args) {
+            Some(CommandResult::ExitShell) => break,
+            Some(CommandResult::ExitCode(code)) => {
+                if code != 0 {
+                    eprint!("Command failed with code {}", code);
+                }
+            }
+            None => {
+                println!("{}: command not found", command)
+            },
+        } 
     }
 }
