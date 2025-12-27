@@ -1,4 +1,5 @@
 pub mod echo;
+pub mod r#type;
 
 #[derive(Debug, PartialEq)]
 pub enum CommandResult {
@@ -20,18 +21,7 @@ macro_rules! define_builtins {
 }
 
 define_builtins! {
-    "echo" => echo::echo,
+    "echo" => echo::run,
     "exit" => |_| CommandResult::ExitShell,
-    "type" => |args: &[&str]| {
-        if let Some(cmd) = args.get(0) {
-            if BUILTINS.contains(cmd) {
-                println!("{} is a shell builtin", cmd);
-            } else {
-                println!("{}: not found", cmd);
-            }
-        } else {
-            println!()
-        }
-        CommandResult::ExitCode(0)
-    },
+    "type" => r#type::run,
 }

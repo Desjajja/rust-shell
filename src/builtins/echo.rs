@@ -1,6 +1,6 @@
 use crate::builtins::CommandResult;
 
-pub fn echo(args: &[&str]) -> CommandResult {
+pub fn run(args: &[&str]) -> CommandResult {
     for (i, a) in args.iter().enumerate() {
         if i > 0 {
             print!(" ");
