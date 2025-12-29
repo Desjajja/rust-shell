@@ -33,10 +33,10 @@ fn main() {
                 // Try external command
                 match std::process::Command::new(command).args(&args).status() {
                     Ok(status) => {
-                        let code = status.code().unwrap_or(1); // 1 means terminated by signal
-                        if code != 0 {
-                            eprintln!("Command exited with code {}", code);
-                        }
+                        let _code = status.code().unwrap_or(1); // 1 means terminated by signal
+                        // if code != 0 {
+                        //     eprintln!("Command exited with code {}", code);
+                        // }
                     }
                     Err(e) => match e.kind() {
                         io::ErrorKind::NotFound => println!("{}: command not found", command),

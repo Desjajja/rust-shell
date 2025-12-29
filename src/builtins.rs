@@ -1,6 +1,7 @@
 pub mod echo;
 pub mod r#type;
 pub mod pwd;
+pub mod cd;
 
 #[derive(Debug, PartialEq)]
 pub enum CommandResult {
@@ -25,5 +26,6 @@ define_builtins! {
     "echo" => echo::run,
     "type" => r#type::run,
     "pwd"  => pwd::run,
+    "cd"   => cd::run,
     "exit" => |_| CommandResult::ExitShell,
 }
