@@ -24,10 +24,10 @@ fn main() {
 
         match builtins::run(command, &args) {
             Some(CommandResult::ExitShell) => break,
-            Some(CommandResult::ExitCode(code)) => {
-                if code != 0 {
-                    eprint!("Command failed with code {}", code);
-                }
+            Some(CommandResult::ExitCode(_code)) => {
+                // if code != 0 {
+                //     eprint!("Command failed with code {}", code);
+                // }
             }
             None => {
                 // Try external command
@@ -40,9 +40,11 @@ fn main() {
                     }
                     Err(e) => match e.kind() {
                         io::ErrorKind::NotFound => println!("{}: command not found", command),
-                        io::ErrorKind::PermissionDenied => println!("simple shell: permission denied: {}", command),
+                        io::ErrorKind::PermissionDenied => {
+                            println!("simple shell: permission denied: {}", command)
+                        }
                         _ => println!("{}: {}", command, e),
-                    }
+                    },
                 }
             }
         }
