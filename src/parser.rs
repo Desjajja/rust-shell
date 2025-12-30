@@ -24,7 +24,7 @@ pub fn parse_line(line: &str) -> Vec<String> {
         }
 
         match ch {
-            '\\' if in_double_quote => {
+            '\\' if !in_single_quote => {
                 // Only escape in double quotes
                 after_backslash = true;
             }
