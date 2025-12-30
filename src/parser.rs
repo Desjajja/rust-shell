@@ -9,15 +9,8 @@ pub fn parse_line(line: &str) -> Vec<String> {
     while let Some(ch) = chars.next() {
         if after_backslash {
             // Handle escape: push interpreted char
-            let escaped = match ch {
-                'n' => 'n',
-                't' => '\t',
-                '\\' => '\\',
-                '"' => '"',
-                '\'' => '\'',
-                ' ' => ' ', // For spaces
-                _ => ch,    // Unknown escapes: treat as literal
-            };
+            // Outside quotes/backslash-escape: backslash removes special meaning and leaves the next char as-is.
+            let escaped = ch;
             current.push(escaped);
             after_backslash = false;
             continue;
@@ -25,8 +18,21 @@ pub fn parse_line(line: &str) -> Vec<String> {
 
         match ch {
             '\\' if !in_single_quote => {
-                // Only escape in double quotes
-                after_backslash = true;
+                if in_double_quote {
+                    // In double quotes, backslash is only special before certain chars.
+                    match chars.peek() {
+                        Some(&next) if next == '"' || next == '\\' || next == '$' || next == '`' => {
+                            after_backslash = true;
+                        }
+                        _ => {
+                            // Preserve backslash as a literal when not escaping a special char.
+                            current.push('\\');
+                        }
+                    }
+                } else {
+                    // Outside quotes: backslash escapes any next character (removed, next char taken literally).
+                    after_backslash = true;
+                }
             }
             '\'' if !in_double_quote => in_single_quote = !in_single_quote,
             '\"' if !in_single_quote => in_double_quote = !in_double_quote,
