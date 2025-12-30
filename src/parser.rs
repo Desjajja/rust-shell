@@ -8,7 +8,9 @@ pub fn parse_line(line: &str) -> Vec<String> {
 
     while let Some(ch) = chars.next() {
         match ch {
-            '\\' if !after_backslash => after_backslash = true,
+            '\\' if !after_backslash && is_char_special(*chars.peek().unwrap_or(&' ')) => {
+                after_backslash = true
+            }
             '\'' if !(in_double_quote || after_backslash) => in_single_quote = !in_single_quote,
             '\"' if !(in_single_quote || after_backslash) => in_double_quote = !in_double_quote,
             ' ' | '\t' if !(in_single_quote || in_double_quote || after_backslash) => {
@@ -28,4 +30,8 @@ pub fn parse_line(line: &str) -> Vec<String> {
     }
 
     tokens
+}
+
+fn is_char_special(c: char) -> bool {
+    matches!(c, '$' | '`' | '"' | '\\' | '\n')
 }
