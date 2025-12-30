@@ -33,5 +33,5 @@ pub fn parse_line(line: &str) -> Vec<String> {
 }
 
 fn is_char_special(c: char) -> bool {
-    matches!(c, '$' | '`' | '"' | '\\' | '\n' | ' ' | '\'')
+    matches!(c, '$' | '`' | '"' | '\\' | 'n' | ' ' | '\'')
 }
