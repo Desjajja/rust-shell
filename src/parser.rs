@@ -10,7 +10,7 @@ pub fn parse_line(line: &str) -> Vec<String> {
         if after_backslash {
             // Handle escape: push interpreted char
             let escaped = match ch {
-                'n' => '\n',
+                'n' => 'n',
                 't' => '\t',
                 '\\' => '\\',
                 '"' => '"',
