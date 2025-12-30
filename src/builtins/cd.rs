@@ -4,7 +4,7 @@ use crate::builtins::CommandResult;
 
 pub fn run(args: &[&str]) -> CommandResult {
     let path = match args.last() {
-        Some(path_str) => PathBuf::from(path_str),
+        Some(&path_str) => PathBuf::from(path_str),
         None => std::env::home_dir().unwrap_or(PathBuf::new()),
     };
     match std::env::set_current_dir(&path) {
