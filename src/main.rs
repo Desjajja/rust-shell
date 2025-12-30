@@ -22,6 +22,7 @@ fn main() {
         // let mut parts = line.split_whitespace();
         // let command = parts.next().unwrap();
         let parsed = parser::parse_line(line);
+        // println!("parsed: {:?}", parsed);
         let mut parts = parsed.iter().map(|s| s.as_str());
         let command = parts.next().unwrap();
         let args: Vec<_> = parts.collect();

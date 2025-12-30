@@ -3,19 +3,24 @@ pub fn parse_line(line: &str) -> Vec<String> {
     let mut current = String::new();
     let mut in_single_quote = false;
     let mut in_double_quote = false;
+    let mut after_backslash = false;
     let mut chars = line.chars().peekable();
 
     while let Some(ch) = chars.next() {
         match ch {
-            '\'' if !in_double_quote => in_single_quote = !in_single_quote,
-            '\"' if !in_single_quote => in_double_quote = !in_double_quote,
-            ' ' | '\t' if !(in_single_quote || in_double_quote) => {
+            '\\' if !after_backslash => after_backslash = true,
+            '\'' if !(in_double_quote || after_backslash) => in_single_quote = !in_single_quote,
+            '\"' if !(in_single_quote || after_backslash) => in_double_quote = !in_double_quote,
+            ' ' | '\t' if !(in_single_quote || in_double_quote || after_backslash) => {
                 if !current.is_empty() {
                     tokens.push(current);
                 }
                 current = String::new();
             }
-            _ => current.push(ch),
+            _ => {
+                current.push(ch);
+                after_backslash = false;
+            }
         }
     }
     if !current.is_empty() {
