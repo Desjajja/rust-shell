@@ -3,6 +3,7 @@ use std::io::{self, Write};
 
 use crate::builtins::CommandResult;
 mod builtins;
+mod parser;
 
 fn main() {
     // REPL
@@ -18,7 +19,10 @@ fn main() {
             continue;
         }
 
-        let mut parts = line.split_whitespace();
+        // let mut parts = line.split_whitespace();
+        // let command = parts.next().unwrap();
+        let parsed = parser::parse_line(line);
+        let mut parts = parsed.iter().map(|s| s.as_str());
         let command = parts.next().unwrap();
         let args: Vec<_> = parts.collect();
 
