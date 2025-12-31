@@ -8,10 +8,13 @@ pub fn get_completions(input: &str) -> Vec<String> {
     let mut completions = Vec::new();
 
     if args.is_empty() {
-        // Complete command names
+        // Helper to add completion with trailing space
+        let mut add_completion = |s: String| completions.push(s + " ");
+
+        // Complete command names for builtins and executables in $PATH
         for &cmd in BUILTINS {
             if cmd.starts_with(first_part) {
-                completions.push(cmd.to_string() + " "); // add space after command
+                add_completion(cmd.to_string());
             }
         }
         if let Ok(path_var) = std::env::var("PATH") {
@@ -21,9 +24,20 @@ pub fn get_completions(input: &str) -> Vec<String> {
                         let file_name = entry.file_name();
                         let file_name_str = file_name.to_string_lossy();
                         if file_name_str.starts_with(first_part) {
-                            completions.push(file_name_str.to_string());
+                            add_completion(file_name_str.to_string());
                         }
                     }
+                }
+            }
+        }
+
+        // Completions for executables in current directory
+        if let Ok(entries) = std::fs::read_dir(".") {
+            for entry in entries.flatten() {
+                let file_name = entry.file_name();
+                let file_name_str = file_name.to_string_lossy();
+                if file_name_str.starts_with(first_part) {
+                    add_completion(file_name_str.to_string());
                 }
             }
         }
