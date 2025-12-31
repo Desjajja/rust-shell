@@ -43,6 +43,10 @@ impl Completer for ShellCompleter {
         for s in crate::completions::get_completions(prefix) {
             pairs.push(Pair { display: s.clone(), replacement: s });
         }
+        // The bell is produced by printing the bell character \x07 to the terminal. This typically produces an audible beep or visual flash, depending on the terminal settings.
+        if pairs.is_empty() {
+            eprint!("\x07");
+        }
         Ok((start, pairs))
     }
 }
