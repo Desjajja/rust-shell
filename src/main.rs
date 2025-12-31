@@ -70,14 +70,30 @@ impl Completer for ShellCompleter {
             return Ok((start, pairs));
         }
 
-        // More than one match: implement two-stage behavior
+        // More than one match: compute longest common prefix (LCP)
+        let mut names: Vec<String> = pairs.iter()
+            .map(|p| p.replacement.trim_end().trim_start_matches("$ ").to_string())
+            .collect();
+        names.sort();
+
+        // Compute LCP using helper in completions.rs
+        let names_ref: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
+        let lcp = crate::completions::longest_common_prefix(&names_ref);
+
+        // If LCP extends beyond the current prefix, return a completion to the LCP
+        if lcp.len() > prefix.len() {
+            // Do not append a trailing space here; the LCP may still be ambiguous
+            let repl = lcp.to_string();
+            // Remember the completed prefix so a subsequent Tab can list candidates
+            self.last_prefix.replace(repl.clone());
+            self.tab_count.set(1);
+            return Ok((start, vec![Pair { display: repl.clone(), replacement: repl.clone() }]));
+        }
+
+        // LCP did not extend the prefix; fall back to two-stage behavior
         let last = self.last_prefix.borrow().clone();
         if last == prefix {
             // Second consecutive Tab: print sorted matches, then show prompt + prefix
-            let mut names: Vec<String> = pairs.iter()
-                .map(|p| p.replacement.trim_end().trim_start_matches("$ ").to_string())
-                .collect();
-            names.sort();
             // Ensure matches appear on a new line, then re-print the prompt and prefix
             print!("\n{}\n$ {}", names.join("  "), prefix);
             use std::io::Write as _;

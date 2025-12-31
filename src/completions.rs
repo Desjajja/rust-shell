@@ -1,6 +1,30 @@
 use crate::builtins::BUILTINS;
 use std::collections::HashSet;
 
+/// Compute the longest common prefix (LCP) of a non-empty list of strings.
+/// If `names` is empty, returns an empty string.
+pub fn longest_common_prefix<'a>(names: &[&'a str]) -> &'a str {
+    if names.is_empty() {
+        return "";
+    }
+    // let mut sorted = names.to_vec();
+    // sorted.sort();
+    // let first = &sorted[0];
+    // let last = &sorted[sorted.len() - 1];
+    let min = names.iter().min().unwrap();
+    let max = names.iter().max().unwrap();
+
+    let mut byte_pos = 0usize;
+    for (a, b) in min.chars().zip(max.chars()) {
+        if a != b {
+            break;
+        }
+        byte_pos += a.len_utf8();
+    }
+
+    &min[..byte_pos]
+}
+
 pub fn get_completions(input: &str) -> Vec<String> {
     let mut parts = input.trim().split_whitespace();
     let first_part = parts.next().unwrap_or("");
@@ -55,4 +79,36 @@ pub fn get_completions(input: &str) -> Vec<String> {
     }
 
     Vec::new()
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_lcp_simple() {
+        let names = vec![
+            "xyz_foo".to_string(),
+            "xyz_foo_bar".to_string(),
+            "xyz_foo_bar_baz".to_string(),
+        ];
+        let names_ref: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
+        assert_eq!(longest_common_prefix(&names_ref), "xyz_foo");
+    }
+
+    #[test]
+    fn test_lcp_no_common() {
+        let names = vec!["alpha".to_string(), "beta".to_string()];
+        let names_ref: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
+        assert_eq!(longest_common_prefix(&names_ref), "");
+    }
+
+    #[test]
+    fn test_get_completions_dedup_echo() {
+        // `echo` is a builtin; ensure it appears at most once in completions for "ech"
+        let comps = get_completions("ech");
+        let count = comps.iter().filter(|s| s.trim_end() == "echo").count();
+        assert_eq!(count, 1);
+    }
 }

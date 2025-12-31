@@ -14,10 +14,10 @@
 ///
 /// # Examples
 /// ```
-/// let tokens = parse_line("echo 'hello world'");
+/// let tokens = codecrafters_shell::parser::parse_line("echo 'hello world'");
 /// assert_eq!(tokens, vec!["echo", "hello world"]);
 ///
-/// let tokens = parse_line("echo \"hello\\nworld\"");
+/// let tokens = codecrafters_shell::parser::parse_line("echo \"hello\\nworld\"");
 /// assert_eq!(tokens, vec!["echo", "hello\nworld"]);
 /// ```
 pub fn parse_line(line: &str) -> Vec<String> {
@@ -59,19 +59,16 @@ pub fn parse_line(line: &str) -> Vec<String> {
     tokens
 }
 
-fn handle_escape(current: &mut String, ch: char, in_single_quote: bool, in_double_quote: bool) {
-    let escaped = if ch != 'n' {
-        ch.to_string()
-    } else {
-        if in_single_quote || in_double_quote {
+fn handle_escape(current: &mut String, ch: char, in_single_quote: bool, _in_double_quote: bool) {
+    // In single quotes, escapes are literal (backslash + char). In double quotes, \n should become a newline.
+    let escaped = if ch == 'n' {
+        if in_single_quote {
             "\\n".to_string()
+        } else {
+            "\n".to_string()
         }
-        // } else if in_double_quote {
-        //     '\n'.to_string()
-        // } 
-        else {
-            'n'.to_string()
-        }
+    } else {
+        ch.to_string()
     };
     current.push_str(&escaped);
 }
