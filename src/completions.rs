@@ -1,15 +1,19 @@
 use crate::builtins::BUILTINS;
+use std::collections::HashSet;
 
 pub fn get_completions(input: &str) -> Vec<String> {
     let mut parts = input.trim().split_whitespace();
     let first_part = parts.next().unwrap_or("");
     let args: Vec<&str> = parts.collect();
 
-    let mut completions = Vec::new();
+    // Use a set to deduplicate candidates that may come from multiple sources
+    let mut seen = HashSet::new();
 
     if args.is_empty() {
-        // Helper to add completion with trailing space
-        let mut add_completion = |s: String| completions.push(s + " ");
+        // Helper to add completion with trailing space (deduplicated)
+        let mut add_completion = |s: String| {
+            seen.insert(s + " ");
+        };
 
         // Complete command names for builtins and executables in $PATH
         for &cmd in BUILTINS {
@@ -41,9 +45,14 @@ pub fn get_completions(input: &str) -> Vec<String> {
                 }
             }
         }
+
+        // Convert to a sorted Vec for deterministic ordering
+        let mut completions: Vec<String> = seen.into_iter().collect();
+        completions.sort();
+        return completions;
     } else {
         // Future enhancement: complete arguments based on the command
     }
 
-    completions
+    Vec::new()
 }

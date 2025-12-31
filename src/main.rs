@@ -15,7 +15,18 @@ use rustyline::validate::Validator;
 use rustyline::Helper;
 use rustyline::Context;
 
-struct ShellCompleter;
+use std::cell::{Cell, RefCell};
+
+struct ShellCompleter {
+    last_prefix: RefCell<String>,
+    tab_count: Cell<u8>,
+}
+
+impl ShellCompleter {
+    fn new() -> Self {
+        ShellCompleter { last_prefix: RefCell::new(String::new()), tab_count: Cell::new(0) }
+    }
+}
 
 impl Helper for ShellCompleter {}
 impl Hinter for ShellCompleter {
@@ -43,11 +54,46 @@ impl Completer for ShellCompleter {
         for s in crate::completions::get_completions(prefix) {
             pairs.push(Pair { display: s.clone(), replacement: s });
         }
-        // The bell is produced by printing the bell character \x07 to the terminal. This typically produces an audible beep or visual flash, depending on the terminal settings.
+
+        // If there are no matches, ring the bell and reset state
         if pairs.is_empty() {
             eprint!("\x07");
+            self.last_prefix.replace(String::new());
+            self.tab_count.set(0);
+            return Ok((start, Vec::new()));
         }
-        Ok((start, pairs))
+
+        // If exactly one match, return it and reset tab state
+        if pairs.len() == 1 {
+            self.last_prefix.replace(String::new());
+            self.tab_count.set(0);
+            return Ok((start, pairs));
+        }
+
+        // More than one match: implement two-stage behavior
+        let last = self.last_prefix.borrow().clone();
+        if last == prefix {
+            // Second consecutive Tab: print sorted matches, then show prompt + prefix
+            let mut names: Vec<String> = pairs.iter()
+                .map(|p| p.replacement.trim_end().trim_start_matches("$ ").to_string())
+                .collect();
+            names.sort();
+            // Ensure matches appear on a new line, then re-print the prompt and prefix
+            print!("\n{}\n$ {}", names.join("  "), prefix);
+            use std::io::Write as _;
+            let _ = std::io::stdout().flush();
+
+            // Reset tab tracking
+            self.last_prefix.replace(String::new());
+            self.tab_count.set(0);
+            return Ok((start, Vec::new()));
+        } else {
+            // First Tab: ring the bell and record the prefix
+            eprint!("\x07");
+            self.last_prefix.replace(prefix.to_string());
+            self.tab_count.set(1);
+            return Ok((start, Vec::new()));
+        }
     }
 }
 
@@ -55,7 +101,7 @@ fn main() {
     // Use rustyline Editor for input with Tab completion
     let mut rl = Editor::<ShellCompleter, rustyline::history::FileHistory>::new()
         .expect("failed to create rustyline editor");
-    rl.set_helper(Some(ShellCompleter {}));
+    rl.set_helper(Some(ShellCompleter::new()));
 
     loop {
         let readline = rl.readline("$ ");
