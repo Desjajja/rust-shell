@@ -62,7 +62,7 @@ pub fn parse_line(line: &str) -> Vec<String> {
 fn handle_escape(current: &mut String, ch: char, in_single_quote: bool, in_double_quote: bool) {
     // In single quotes, escapes are literal (backslash + char). In double quotes, \n should become a newline.
     let escaped = if ch == 'n' {
-        if in_single_quote {
+        if in_single_quote || !in_double_quote {
             "\\n".to_string()
         } else {
             "n".to_string()
