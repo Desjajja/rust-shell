@@ -64,11 +64,8 @@ fn handle_escape(current: &mut String, ch: char, in_single_quote: bool, in_doubl
     let escaped = if ch == 'n' {
         if in_single_quote {
             "\\n".to_string()
-        } else if in_double_quote {
-            "n".to_string()
-            
         } else {
-            "\n".to_string()
+            "n".to_string()
         }
     } else {
         ch.to_string()
