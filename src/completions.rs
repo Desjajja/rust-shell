@@ -11,7 +11,7 @@ pub fn get_completions(input: &str) -> Vec<String> {
         // Complete command names
         for &cmd in BUILTINS {
             if cmd.starts_with(first_part) {
-                completions.push(cmd.to_string());
+                completions.push(cmd.to_string() + " "); // add space after command
             }
         }
         if let Ok(path_var) = std::env::var("PATH") {
