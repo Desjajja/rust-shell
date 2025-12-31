@@ -11,7 +11,7 @@ pub enum CommandResult {
 
 macro_rules! define_builtins {
     ($($name:literal => $handler:expr),* $(,)?) => {
-        const BUILTINS: &[&str] = &[$($name),*];
+        pub const BUILTINS: &[&str] = &[$($name),*];
 
         pub fn run(name: &str, args: &[&str]) -> Option<CommandResult> {
             match name {
