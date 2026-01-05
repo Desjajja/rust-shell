@@ -1,5 +1,5 @@
 use crate::builtins::BUILTINS;
-use std::collections::HashSet;
+use std::{collections::HashSet, os::unix::fs::PermissionsExt};
 
 /// Compute the longest common prefix (LCP) of a non-empty list of strings.
 /// If `names` is empty, returns an empty string.
@@ -7,10 +7,7 @@ pub fn longest_common_prefix<'a>(names: &[&'a str]) -> &'a str {
     if names.is_empty() {
         return "";
     }
-    // let mut sorted = names.to_vec();
-    // sorted.sort();
-    // let first = &sorted[0];
-    // let last = &sorted[sorted.len() - 1];
+
     let min = names.iter().min().unwrap();
     let max = names.iter().max().unwrap();
 
@@ -51,7 +48,13 @@ pub fn get_completions(input: &str) -> Vec<String> {
                     for entry in entries.flatten() {
                         let file_name = entry.file_name();
                         let file_name_str = file_name.to_string_lossy();
-                        if file_name_str.starts_with(first_part) {
+                        // if file is executable and starts with first_part
+                        if entry
+                            .metadata()
+                            .map(|m| m.permissions().mode() & 0o100 != 0) // user-executable
+                            .unwrap_or(false)
+                            && file_name_str.starts_with(first_part)
+                        {
                             add_completion(file_name_str.to_string());
                         }
                     }
@@ -80,7 +83,6 @@ pub fn get_completions(input: &str) -> Vec<String> {
 
     Vec::new()
 }
-
 
 #[cfg(test)]
 mod tests {
